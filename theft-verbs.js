@@ -38,4 +38,8 @@ The supporting actor _ the show last night.|stole|Steal the show — затми�
 Someone had _ her idea and used it in a meeting.|stolen|Steal an idea — присвоить чужую идею. После had нужна V3.
 When they got back, they found someone had _ the keys from their bag.|stolen|Глагол относится к тому, что украли: the keys. После had — stolen.`,
   },
-]);
+], {
+  introduction: 'Впиши подходящую форму rob, burgle или steal.',
+  topic: 'Выбор глагола',
+  prompt: 'Выбери глагол и его форму',
+});

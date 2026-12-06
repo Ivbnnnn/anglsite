@@ -1,8 +1,13 @@
 const lessonPractice = (() => {
-  function mount(section, groups, { articles = false } = {}) {
+  function mount(section, groups, {
+    articles = false,
+    introduction = articles ? 'Впиши a, an, the или тире для ответа «без артикля».' : 'Впиши ответ в пропуск.',
+    topic = 'Выбор выражения',
+    prompt = 'Впиши подходящее выражение.',
+  } = {}) {
     section.innerHTML = `
       <h2>Практика</h2>
-      <p>${articles ? 'Впиши a, an, the или тире для ответа «без артикля».' : 'Впиши подходящую форму rob, burgle или steal.'}
+      <p>${introduction}
         Enter проверяет ответ и переводит к следующему заданию.</p>
       <div id="lesson-setup" class="nouns-setup">
         <label for="lesson-group">Что тренировать</label>
@@ -67,10 +72,10 @@ const lessonPractice = (() => {
     function renderQuestion() {
       const question = queue[index];
       checked = false;
-      el('topic').textContent = articles ? question.title : 'Выбор глагола';
+      el('topic').textContent = articles ? question.title : topic;
       el('counter').textContent = `${index + 1} / ${queue.length}`;
       el('progress').value = index;
-      el('instruction').textContent = question.hint || (articles ? 'Выбери артикль' : 'Выбери глагол и его форму');
+      el('instruction').textContent = question.hint || (articles ? 'Выбери артикль' : prompt);
       el('before').textContent = question.before;
       el('after').textContent = question.after;
       el('answer').value = '';
@@ -121,9 +126,9 @@ const lessonPractice = (() => {
         return;
       }
       const question = queue[index];
-      const raw = el('answer').value.trim().toLowerCase();
+      const raw = el('answer').value.trim().toLowerCase().replace(/\s+/g, ' ');
       if (!raw) {
-        el('feedback').textContent = articles ? 'Впиши артикль или выбери «Без артикля».' : 'Впиши глагол в пропуск.';
+        el('feedback').textContent = articles ? 'Впиши артикль или выбери «Без артикля».' : 'Впиши ответ в пропуск.';
         el('answer').focus();
         return;
       }

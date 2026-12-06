@@ -84,4 +84,22 @@ assert.equal(verbs.el('counter').textContent, '1 / 1');
 verbs.submit('robbed');
 verbs.nextByEnter();
 assert.equal(verbs.el('score').textContent, '1 из 1 верно');
-console.log('PASS: articles, explicit zero article, order toggle, interleaved verbs, Enter, results and retry');
+
+const other = loadLesson('other-another');
+assert.equal(other.el('total').textContent, 'Заданий: 30');
+other.click('start');
+for (const answer of ['other', 'another', ' THE  OTHER ', 'others', 'the others']) {
+  other.submit(answer);
+  assert.match(other.el('feedback').textContent, /^Верно/);
+  other.nextByEnter();
+}
+assert.equal(other.el('counter').textContent, '6 / 30');
+other.click('exit');
+other.el('group').value = 'The others: все оставшиеся без существительного';
+other.el('group').handlers.change();
+assert.equal(other.el('total').textContent, 'Заданий: 6');
+other.click('start');
+other.submit('others');
+assert.match(other.el('feedback').textContent, /^Правильно — the others\./);
+
+console.log('PASS: articles, verbs, other/another, zero article, order toggle, Enter, results and retry');
