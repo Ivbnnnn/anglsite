@@ -13,3 +13,7 @@
 .grammar-lesson .grammar-table td strong { color: var(--text); }
 .lesson-rules { max-width: 800px; padding-left: 24px; color: var(--muted); line-height: 1.75; }
 .lesson-rules li + li { margin-top: 10px; }
+.grammar-lesson .lesson-group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.grammar-lesson .lesson-group-actions .lesson-zero { margin-top: 0; }
+.grammar-lesson .nouns-setup .primary-button:disabled { opacity: .55; cursor: default; transform: none; }
+.conditionals-lesson .nouns-sentence input { width: min(16rem, 100%); font-size: .82em; }

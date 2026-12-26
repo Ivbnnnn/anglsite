@@ -4,15 +4,20 @@ const lessonPractice = (() => {
     introduction = articles ? 'Впиши a, an, the или тире для ответа «без артикля».' : 'Впиши ответ в пропуск.',
     topic = 'Выбор выражения',
     prompt = 'Впиши подходящее выражение.',
+    multipleGroups = false,
   } = {}) {
     section.innerHTML = `
       <h2>Практика</h2>
       <p>${introduction}
         Enter проверяет ответ и переводит к следующему заданию.</p>
       <div id="lesson-setup" class="nouns-setup">
-        <label for="lesson-group">Что тренировать</label>
-        <select id="lesson-group"><option value="">Все задания</option></select>
-        <p class="lesson-total" id="lesson-total"></p>
+        ${multipleGroups ? `<fieldset id="lesson-group"><legend>Что тренировать</legend></fieldset>
+        <div class="lesson-group-actions">
+          <button type="button" class="nouns-outline lesson-zero" id="lesson-select-all">Выбрать все</button>
+          <button type="button" class="nouns-outline lesson-zero" id="lesson-clear-all">Снять выбор</button>
+        </div>` : `<label for="lesson-group">Что тренировать</label>
+        <select id="lesson-group"><option value="">Все задания</option></select>`}
+        <p class="lesson-total" id="lesson-total" role="status"></p>
         <button type="button" class="primary-button" id="lesson-start">Начать <span aria-hidden="true">→</span></button>
       </div>
       <div id="lesson-quiz" class="nouns-quiz hidden">
@@ -51,7 +56,21 @@ const lessonPractice = (() => {
     const questions = articles ? questionGroups.flat() :
       Array.from({ length: Math.max(...questionGroups.map((group) => group.length)) }, (_, i) =>
         questionGroups.map((group) => group[i]).filter(Boolean)).flat();
-    for (const { title } of groups) el('group').append(new Option(title, title));
+    const checkboxes = [];
+    for (const { title } of groups) {
+      if (multipleGroups) {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = true;
+        input.value = title;
+        const label = document.createElement('label');
+        label.append(input, title);
+        el('group').append(label);
+        checkboxes.push(input);
+      } else {
+        el('group').append(new Option(title, title));
+      }
+    }
 
     let original = [];
     let queue = [];
@@ -64,10 +83,16 @@ const lessonPractice = (() => {
       for (const name of ['setup', 'quiz', 'results']) el(name).classList.toggle('hidden', name !== view);
     }
     function selectedQuestions() {
+      if (multipleGroups) {
+        const selected = new Set(checkboxes.filter((input) => input.checked).map((input) => input.value));
+        return questions.filter(({ title }) => selected.has(title));
+      }
       return questions.filter(({ title }) => !el('group').value || el('group').value === title);
     }
     function updateCount() {
-      el('total').textContent = `Заданий: ${selectedQuestions().length}`;
+      const count = selectedQuestions().length;
+      el('total').textContent = count ? `Заданий: ${count}` : 'Выбери хотя бы один тип.';
+      el('start').disabled = count === 0;
     }
     function renderQuestion() {
       const question = queue[index];
@@ -126,7 +151,7 @@ const lessonPractice = (() => {
         return;
       }
       const question = queue[index];
-      const raw = el('answer').value.trim().toLowerCase().replace(/\s+/g, ' ');
+      const raw = el('answer').value.trim().toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
       if (!raw) {
         el('feedback').textContent = articles ? 'Впиши артикль или выбери «Без артикля».' : 'Впиши ответ в пропуск.';
         el('answer').focus();
@@ -140,7 +165,9 @@ const lessonPractice = (() => {
       el('answer').className = correct ? 'is-correct' : 'is-wrong';
       if (articles) el('zero').disabled = true;
       el('feedback').classList.add(correct ? 'correct' : 'wrong');
-      el('feedback').textContent = `${correct ? 'Верно.' : `Правильно — ${question.answers.map(answerLabel).join(' / ')}.`} ${question.why}`;
+      const verdict = correct ? 'Верно.' : `Правильно — ${question.answers.map(answerLabel).join(' / ')}.`;
+      const type = multipleGroups ? `${question.title}. ` : '';
+      el('feedback').textContent = `${verdict} ${type}${question.why}`;
       el('progress').value = index + 1;
       el('check').textContent = index + 1 === queue.length ? 'Показать итоги' : 'Следующее';
       el('check').focus();
@@ -148,7 +175,18 @@ const lessonPractice = (() => {
 
     updateCount();
     el('group').addEventListener('change', updateCount);
-    el('start').addEventListener('click', () => start(selectedQuestions()));
+    if (multipleGroups) {
+      for (const name of ['select-all', 'clear-all']) {
+        el(name).addEventListener('click', () => {
+          for (const input of checkboxes) input.checked = name === 'select-all';
+          updateCount();
+        });
+      }
+    }
+    el('start').addEventListener('click', () => {
+      const selected = selectedQuestions();
+      if (selected.length) start(selected);
+    });
     el('retry').addEventListener('click', () => start(original.filter((question) => mistakes.some((entry) => entry.question === question))));
     for (const name of ['exit', 'new']) el(name).addEventListener('click', () => {
       show('setup');

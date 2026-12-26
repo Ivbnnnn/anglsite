@@ -102,4 +102,44 @@ other.click('start');
 other.submit('others');
 assert.match(other.el('feedback').textContent, /^Правильно — the others\./);
 
-console.log('PASS: articles, verbs, other/another, zero article, order toggle, Enter, results and retry');
+const conditionals = loadLesson('conditionals');
+const typeCheckboxes = conditionals.el('group').children.map((label) => label.children[0]);
+function chooseConditionals(...types) {
+  for (const [index, checkbox] of typeCheckboxes.entries()) checkbox.checked = types.includes(index);
+  conditionals.el('group').handlers.change();
+}
+assert.equal(conditionals.el('total').textContent, 'Заданий: 64');
+conditionals.click('clear-all');
+assert.equal(conditionals.el('start').disabled, true);
+conditionals.click('select-all');
+assert.equal(conditionals.el('start').disabled, false);
+assert.equal(conditionals.el('total').textContent, 'Заданий: 64');
+
+chooseConditionals(1);
+conditionals.click('start');
+assert.equal(conditionals.el('counter').textContent, '1 / 12');
+conditionals.submit('arrives');
+assert.match(conditionals.el('feedback').textContent, /^Верно\. 1 · First/);
+conditionals.nextByEnter();
+conditionals.click('exit');
+
+chooseConditionals(2, 3);
+conditionals.click('start');
+assert.equal(conditionals.el('counter').textContent, '1 / 24');
+conditionals.submit('were');
+assert.match(conditionals.el('feedback').textContent, /^Верно\. 2 · Second/);
+conditionals.nextByEnter();
+conditionals.submit('had left');
+assert.match(conditionals.el('feedback').textContent, /^Верно\. 3 · Third/);
+conditionals.nextByEnter();
+conditionals.click('exit');
+
+chooseConditionals(4);
+conditionals.click('start');
+assert.equal(conditionals.el('counter').textContent, '1 / 16');
+conditionals.submit('would be living');
+assert.match(conditionals.el('feedback').textContent, /^Верно\. Mixed/);
+conditionals.nextByEnter();
+assert.equal(conditionals.el('counter').textContent, '2 / 16');
+
+console.log('PASS: grammar lessons, conditional type combinations, order toggle, Enter, results and retry');
